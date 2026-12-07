@@ -1,11 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { AuthProvider, useAuth } from './context/AuthContext';
 import { CrmProvider, useCrm } from './context/CrmContext';
 import { ModuleKey } from './types/crm';
 import { AppShell } from './components/layout/AppShell';
 import { ToastStack } from './components/ui/SharedUI';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
-import { SignInWindow } from './components/auth/SignInWindow';
 import { DashboardModule } from './components/modules/DashboardModule';
 import { FarmersModule } from './components/modules/FarmersModule';
 import { CropsModule } from './components/modules/CropsModule';
@@ -28,7 +26,6 @@ const MODULE_META: Record<
 };
 
 function Farmer360Workspace() {
-  const { user, authReady, signOut } = useAuth();
   const { data, toasts, dismissToast, resetDemoData } = useCrm();
   const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
   const [inspectFarmerId, setInspectFarmerId] = useState<string | null>(null);
@@ -48,10 +45,6 @@ function Farmer360Workspace() {
     }),
     [data]
   );
-
-  if (!authReady || !user) {
-    return <SignInWindow />;
-  }
 
   const handleInspectFarmer = (farmerId: string) => {
     setInspectFarmerId(farmerId);
@@ -87,8 +80,6 @@ function Farmer360Workspace() {
             : undefined
         }
         counts={counts}
-        user={user}
-        onSignOut={() => void signOut()}
         onResetDemoData={resetDemoData}
       >
         {activeModule === 'dashboard' && (
@@ -142,11 +133,9 @@ function Farmer360Workspace() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <CrmProvider>
-          <Farmer360Workspace />
-        </CrmProvider>
-      </AuthProvider>
+      <CrmProvider>
+        <Farmer360Workspace />
+      </CrmProvider>
     </ErrorBoundary>
   );
 }

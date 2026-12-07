@@ -4,7 +4,6 @@ import {
   BriefcaseBusiness,
   Headphones,
   LayoutDashboard,
-  LogOut,
   Menu,
   Package,
   RotateCcw,
@@ -13,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { ModuleKey } from '../../types/crm';
-import { AuthUser } from '../../context/AuthContext';
 import { ConfirmDialog } from '../ui/SharedUI';
 
 interface AppShellProps {
@@ -31,8 +29,6 @@ interface AppShellProps {
     salesOrders: number;
     openTickets: number;
   };
-  user: AuthUser;
-  onSignOut: () => void;
   onResetDemoData: () => void;
   children: React.ReactNode;
 }
@@ -57,8 +53,6 @@ export function AppShell({
   pageTitle,
   primaryAction,
   counts,
-  user,
-  onSignOut,
   onResetDemoData,
   children,
 }: AppShellProps) {
@@ -151,48 +145,19 @@ export function AppShell({
         })}
       </nav>
 
-      {/* Sidebar footer: signed-in staff profile, sign out & reset */}
+      {/* Sidebar footer: reset data action */}
       <div className="p-4 border-t border-white/10 shrink-0 space-y-3">
-        <div className="flex items-center gap-2.5 px-1 min-w-0">
-          {user.photoURL ? (
-            <img
-              src={user.photoURL}
-              alt={user.fullName}
-              referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-full object-cover border border-white/20 shrink-0"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-[#175E45] text-[#D9F2E6] text-xs font-bold flex items-center justify-center shrink-0">
-              {user.fullName.slice(0, 1).toUpperCase()}
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-white truncate">{user.fullName}</p>
-            <p className="text-[11px] text-white/60 truncate mt-0.5">
-              {user.role} · {user.email}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setConfirmReset(true)}
-            className="flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-white/80 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors whitespace-nowrap"
-            title="Restore default seeded records"
-          >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-            <span>Reset</span>
-          </button>
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-white/90 hover:text-white bg-[#175E45] hover:bg-[#1D7556] rounded-lg transition-colors whitespace-nowrap"
-          >
-            <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span>Sign Out</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setConfirmReset(true)}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-white/80 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-colors whitespace-nowrap"
+        >
+          <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+          <span>Reset Demo Data</span>
+        </button>
+        <p className="text-[11px] text-white/45 text-center">
+          Saved locally in browser storage
+        </p>
       </div>
     </div>
   );
