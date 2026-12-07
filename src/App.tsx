@@ -1,8 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { CrmProvider, useCrm } from './context/CrmContext';
 import { ModuleKey } from './types/crm';
 import { AppShell } from './components/layout/AppShell';
 import { ToastStack } from './components/ui/SharedUI';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { SignInWindow } from './components/auth/SignInWindow';
 import { DashboardModule } from './components/modules/DashboardModule';
 import { FarmersModule } from './components/modules/FarmersModule';
 import { CropsModule } from './components/modules/CropsModule';
@@ -24,7 +27,8 @@ const MODULE_META: Record<
   reports: { title: 'Operational Reports' },
 };
 
-function Farmer360App() {
+function Farmer360Workspace() {
+  const { user, authReady, signOut } = useAuth();
   const { data, toasts, dismissToast, resetDemoData } = useCrm();
   const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
   const [inspectFarmerId, setInspectFarmerId] = useState<string | null>(null);
@@ -45,6 +49,10 @@ function Farmer360App() {
     [data]
   );
 
+  if (!authReady || !user) {
+    return <SignInWindow />;
+  }
+
   const handleInspectFarmer = (farmerId: string) => {
     setInspectFarmerId(farmerId);
     setActiveModule('farmers');
@@ -53,7 +61,6 @@ function Farmer360App() {
   const handlePrimaryAction = () => {
     if (activeModule === 'dashboard') {
       setActiveModule('farmers');
-      // Defer signal until farmers view is mounted
       window.setTimeout(() => setAddSignal((s) => s + 1), 0);
       return;
     }
@@ -80,6 +87,8 @@ function Farmer360App() {
             : undefined
         }
         counts={counts}
+        user={user}
+        onSignOut={() => void signOut()}
         onResetDemoData={resetDemoData}
       >
         {activeModule === 'dashboard' && (
@@ -132,8 +141,12 @@ function Farmer360App() {
 
 export default function App() {
   return (
-    <CrmProvider>
-      <Farmer360App />
-    </CrmProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <CrmProvider>
+          <Farmer360Workspace />
+        </CrmProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
